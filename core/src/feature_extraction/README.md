@@ -1,39 +1,56 @@
-# Preparing features
+# Feature Preparation
 
-Run from the repository root. For the study cohorts, use the supplied features directly. The following steps are for new variants or for regenerating individual blocks.
+This guide describes how to prepare inputs for scoring custom GRCh37 noncoding variants.
 
-## Inputs for a new cohort
+## 1. Aligning and Projecting Features
 
-1. Provide a tab-separated GRCh37 table with columns `chr`, `pos`, `ref` and `alt`. The optional `label` field is carried through to the output. Use one row per unique alternate allele.
-2. Provide the aligned Evo2 array, in exactly the same row order. A NumPy matrix carries no variant IDs.
-3. Supply AlphaGenome and Omics tables and one or more conservation tables in Parquet or TSV format. Each table needs a unique `variant_id` or the four coordinate columns. The [schema](../../../data/finalfea/schema/feature_schema.tsv) lists every required field. Omics requires 53 context features, 84 VEP annotations and 224 additional annotations. The software expects these annotations to be prepared externally.
-4. Project all fields to the released schema and run the classifier. Choose an unused output directory.
+Prepare a GRCh37 variant TSV (`chr`, `pos`, `ref`, `alt`, optional `label`) together with the four feature blocks matching [feature_schema.tsv](../../../data/finalfea/schema/feature_schema.tsv):
+
+- `evo2.npy`: `(N, 4096)` float32 array in the exact row order of `variants.tsv`.
+- `alphagenome.parquet`, `omics.parquet`, and conservation table(s) (Parquet or TSV) indexed by `variant_id` or `chr`/`pos`/`ref`/`alt`.
+
+Project all inputs into a RegVAR dataset directory and run inference:
 
 ```bash
-python -m core.src.feature_extraction.prepare --variants variants.tsv --evo2 evo2.npy --alphagenome alpha.parquet --omics omics.parquet --score conservation.tsv --dataset my_variants --feature-root runs/inputs
+python -m core.src.feature_extraction.prepare \
+    --variants variants.tsv \
+    --evo2 evo2.npy \
+    --alphagenome alpha.parquet \
+    --omics omics.parquet \
+    --score conservation.tsv \
+    --dataset my_variants \
+    --feature-root runs/inputs
+
 python regvar.py predict --feature-root runs/inputs --dataset my_variants --output runs/scores.tsv
 ```
 
-For conservation, the four source tables can be provided together after `--score`. Only phyloP, phastCons, GERP RS and the distinct SiPhy omega and pi statistics in the contract are retained. The adapter accepts AlphaGenome and conservation names with or without their respective prefixes. It checks uniqueness and reorders tables by ID. Missing AlphaGenome rows cause an error by default. Use `--allow-missing-alpha` only after reviewing mapping failures. Such rows use the model's training-derived imputation parameters.
+Conservation tables can be passed as one merged file or multiple files after `--score`; only the five Score5 columns (`phyloP`, `phastCons`, `GERP++ RS`, and SiPhy omega/pi) are retained. Pass `--allow-missing-alpha` if liftover failures should be imputed using training medians.
 
-## Evo2 sequence block
+## 2. Evo 2 Sequence Features (Optional GPU Step)
 
-Use a separate GPU environment with the [Evo2 implementation](https://github.com/ArcInstitute/evo2) and [Evo2-7B base checkpoint](https://huggingface.co/arcinstitute/evo2_7b). The project source checkout identifies Evo2 version 0.5.3. Provide a local checkpoint using `--base`. The default adapter is `weights/best_delta.pt`.
-
-```bash
-python -m core.src.feature_extraction.evo extract --base /path/to/evo2_7b.pt --pairs pairs.tsv --output evo2.npy
-```
-
-The input columns are `ref_seq` and `alt_seq`, each with exactly 1,000 bases. Keep the variant-table order. The extractor averages the activations at `blocks.28.mlp.l3` over positions and subtracts the reference embedding from the alternate embedding. The resulting array has 4,096 columns. Checkpoint compatibility matters. A base-only embedding cannot substitute for an adapted one.
-
-## AlphaGenome regulatory block
-
-This optional client queries an external service. Submit only variants authorized for that service and check the [applicable output terms](https://alphagenome.google/terms) for your intended use. The saved matrices support offline inference.
-
-The source checkout used the AlphaGenome Python client version 0.3.0. See the [upstream SDK](https://github.com/google-deepmind/alphagenome) for installation. Coordinate conversion uses `pyliftover==0.4.1` and `pyfaidx==0.9.0.3`. Provide the [UCSC hg19 to hg38 chain](https://hgdownload.soe.ucsc.edu/goldenPath/hg19/liftOver/) and indexed hg38 FASTA separately. Set `ALPHAGENOME_API_KEY` in the environment. Keep credentials outside the repository.
+In a GPU environment with [Evo 2](https://github.com/ArcInstitute/evo2) (`v0.5.3`) and the [Evo 2-7B checkpoint](https://huggingface.co/arcinstitute/evo2_7b):
 
 ```bash
-python -m core.src.feature_extraction.alphagenome.precompute --input-tsv variants.tsv --liftover-chain hg19ToHg38.over.chain.gz --target-fasta hg38.fa --output-parquet alpha.parquet --failures-tsv failures.tsv
+python -m core.src.feature_extraction.evo extract \
+    --base /path/to/evo2_7b.pt \
+    --pairs pairs.tsv \
+    --output evo2.npy
 ```
 
-The default GRCh37 conversion checks the target reference and records a mapping audit. The query window spans 131,072 bases. Eleven assay groups contribute 38 summaries each. Inspect the failure report before projecting the 418 features. Changes in upstream models or API versions may affect regenerated values.
+`pairs.tsv` requires 1,000-bp `ref_seq` and `alt_seq` columns in variant-table order. The script applies `weights/best_delta.pt` by default and computes mean-pooled `blocks.28.mlp.l3` embedding differences (`Alt - Ref`).
+
+## 3. AlphaGenome Regulatory Features (Optional)
+
+Requires the [AlphaGenome Python SDK](https://github.com/google-deepmind/alphagenome) (`v0.3.0`), `pyliftover==0.4.1`, `pyfaidx==0.9.0.3`, the [UCSC hg19ToHg38 chain](https://hgdownload.soe.ucsc.edu/goldenPath/hg19/liftOver/), an indexed hg38 FASTA, and `ALPHAGENOME_API_KEY` set in the environment:
+
+```bash
+export ALPHAGENOME_API_KEY="your_api_key"
+python -m core.src.feature_extraction.alphagenome.precompute \
+    --input-tsv variants.tsv \
+    --liftover-chain hg19ToHg38.over.chain.gz \
+    --target-fasta hg38.fa \
+    --output-parquet alpha.parquet \
+    --failures-tsv failures.tsv
+```
+
+Each variant is lifted over to GRCh38, verified against the reference genome, and queried over a 131,072-bp window across 11 assay groups (38 summary statistics each, 418 features total).
