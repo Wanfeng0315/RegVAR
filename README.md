@@ -1,12 +1,28 @@
-# RegVAR
+<p align="center">
+  <img src="images/RegVAR-logo.png" alt="RegVAR" width="360">
+</p>
 
-**Variant-adaptive integration of sequence, regulatory and genomic annotations to prioritize cancer-associated noncoding mutations**
+<p align="center">
+  <strong>Variant-adaptive integration of sequence, regulatory and genomic annotations to prioritize cancer-associated noncoding mutations</strong>
+</p>
+
+<p align="center">
+  <a href="#overview">Overview</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#study-data">Study data</a> ·
+  <a href="#model">Model</a> ·
+  <a href="#new-variants">New variants</a> ·
+  <a href="#training">Training</a> ·
+  <a href="data/README.md">Data sources</a>
+</p>
+
+## Overview
 
 RegVAR ranks noncoding variants for follow-up. It scores each allele independently from sequence changes, predicted regulatory effects and genomic annotations. Higher scores indicate higher priority for experimental investigation. The **RegVAR score** is an uncalibrated fusion logit. It has no probability or PHRED interpretation. Use it for research only.
 
-[Quick start](#quick-start) · [Study data](#study-data) · [New variants](#new-variants) · [Training](#training) · [Data sources](data/README.md)
+[![Figure 1. RegVAR curates noncoding variants, prepares sequence, regulatory and omics features, and combines three weighted branches with a separate conservation term.](images/Fig1.png)](images/Fig1.png)
 
-![RegVAR architecture. Three gated branches receive sequence, regulatory and omics inputs. Conservation contributes separately.](RegVAR.svg)
+**Figure 1. Overview of RegVAR.** (a) Data collection and variant curation. (b) Feature extraction from Evo2, AlphaGenome, genomic annotations and conservation scores. (c) Variant-specific weighting of the three primary branches and addition of the independent Score5 term.
 
 ## Quick start
 
@@ -66,7 +82,3 @@ The [training guide](core/src/training/README.md) describes the nested sequence 
 The study used internal validation AP to select encoder checkpoints. External test results informed model-version and evaluation-scope decisions. ClinVar T2, T3 and T5 are nested cohorts. Interpret the reported performance in that context.
 
 Please cite the accompanying RegVAR study and the upstream resources used in your analysis. [Data sources and terms](data/README.md) describe the sources and intended use. Third-party terms continue to apply. This repository includes no Evo2 base weights, AlphaGenome model weights or API credentials.
-
-## License
-
-The original source code in this repository is released under the [MIT License](LICENSE). Third-party datasets, genomic annotations and upstream model resources remain subject to their respective licences and terms of use.
