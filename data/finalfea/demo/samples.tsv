@@ -1,0 +1,4 @@
+row_index	dataset	variant_id	chr	pos	ref	alt	locus_group
+0	demo	demo:1:A>G	demo	1	A	G	demo:1
+1	demo	demo:2:T>C	demo	2	T	C	demo:2
+2	demo	demo:2:T>A	demo	2	T	A	demo:2

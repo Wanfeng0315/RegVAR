@@ -1,0 +1,12 @@
+dataset	rows	positive	negative	unique_loci	alphagenome_features	evo2_features	omics_features	score_features
+train_info	7508	3217	4291	7338	418	4096	361	5
+val_t2_info	4437	519	3918	4412	418	4096	361	5
+val_t3_info	1943	362	1581	1933	418	4096	361	5
+val_t5_info	773	178	595	768	418	4096	361	5
+val_cosmic_info	2398	1172	1226	2313	418	4096	361	5
+val_eqtl_info	7511	3754	3757	6772	418	4096	361	5
+val_intogen_info	1359	676	683	1308	418	4096	361	5
+val_BAP1_info	2756	440	2316	945	418	4096	361	5
+val_ClinGen_info	39	29	10	39	418	4096	361	5
+val_SeqSplice_info	108	22	86	63	418	4096	361	5
+val_cancer_starr_info	132	66	66	132	418	4096	361	5

@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.joblib binary
+*.pt binary
+*.npy binary
+*.parquet binary
+*.json -text
+*.tsv -text
+*.zip binary

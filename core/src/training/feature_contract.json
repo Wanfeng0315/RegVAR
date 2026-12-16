@@ -1,0 +1,29 @@
+{
+  "feature_release_id": "RegVAR",
+  "primary_modalities": [
+    "evo2",
+    "alphagenome",
+    "omics"
+  ],
+  "auxiliary_modalities": [
+    "score"
+  ],
+  "modalities": {
+    "alphagenome": {
+      "count": 418,
+      "columns_sha256": "332064adfdf9d653424e31864981628ffdfba2030f1f1952fd9cda3e22cbb90c"
+    },
+    "evo2": {
+      "count": 4096,
+      "columns_sha256": "35db0308a533d8e5cf5ebdda607af174abd0989ea6e7fe3292efd05b4fdcdc7c"
+    },
+    "omics": {
+      "count": 361,
+      "columns_sha256": "9f158b6e2b7690866c10d209de74bf91245d316c0ca2cd3e066ab7bdbaac225a"
+    },
+    "score": {
+      "count": 5,
+      "columns_sha256": "99cba011ccaf4d46f5e9f6291af384bf41fdfd48c3478d12a0e964d410c69314"
+    }
+  }
+}

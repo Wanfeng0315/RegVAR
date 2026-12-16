@@ -1,0 +1,4 @@
+row_index	dataset	variant_id	chr	pos	ref	alt	locus_group	RegVAR
+0	demo	demo:1:A>G	demo	1	A	G	demo:1	0.71405834
+1	demo	demo:2:T>C	demo	2	T	C	demo:2	1.183372
+2	demo	demo:2:T>A	demo	2	T	A	demo:2	0.7550421

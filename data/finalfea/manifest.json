@@ -1,0 +1,49 @@
+{
+  "format_version": 2,
+  "train_tag": "train_info",
+  "datasets": [
+    "train_info",
+    "val_t2_info",
+    "val_t3_info",
+    "val_t5_info",
+    "val_cosmic_info",
+    "val_eqtl_info",
+    "val_intogen_info",
+    "val_BAP1_info",
+    "val_ClinGen_info",
+    "val_SeqSplice_info",
+    "val_cancer_starr_info"
+  ],
+  "sample_file": "samples.tsv",
+  "primary_modalities": [
+    "alphagenome",
+    "evo2",
+    "omics"
+  ],
+  "auxiliary_modalities": [
+    "score"
+  ],
+  "storage": {
+    "alphagenome": "alphagenome.parquet",
+    "evo2": "evo2.npy",
+    "omics": "omics.parquet",
+    "score": "score.parquet"
+  },
+  "feature_counts": {
+    "alphagenome": 418,
+    "evo2": 4096,
+    "omics": 361,
+    "score": 5
+  },
+  "omics_components": {
+    "variant_cancer_context": 53,
+    "vep_annotations": 84,
+    "regulatory_genomic_annotations": 224,
+    "total": 361
+  },
+  "schema": "schema/feature_schema.tsv",
+  "feature_release_id": "RegVAR",
+  "evo2_feature_release": "evo2_nested_supervised_final_2026-11-25",
+  "score_feature_release": "score5_2026-11-16",
+  "evo2_checkpoint": "weights/best_delta.pt"
+}
